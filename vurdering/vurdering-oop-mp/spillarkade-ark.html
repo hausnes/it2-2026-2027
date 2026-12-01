@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spillarkade – ark</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #111; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; }
+  .page { width: 186mm; margin: 0 auto; }
+  @media screen { .page { margin: 12mm auto; } }
+
+  header { display: flex; justify-content: space-between; align-items: baseline;
+           border-bottom: 2.5px solid #111; padding-bottom: 2mm; margin-bottom: 4mm; }
+  h1 { font-size: 22pt; margin: 0; letter-spacing: .5px; }
+  header .sub { font-size: 10pt; color: #444; }
+
+  h2 { font-size: 12.5pt; margin: 0 0 2mm; }
+  .hint { font-size: 9pt; color: #555; font-weight: normal; }
+
+  .box { border: 1.5px solid #111; border-radius: 3mm; padding: 3mm 4mm; margin-bottom: 4mm; }
+  .field { display: flex; align-items: flex-end; gap: 2mm; margin: 2.2mm 0; }
+  .field label { font-weight: bold; white-space: nowrap; }
+  .field .line { flex: 1; border-bottom: 1px solid #888; height: 6mm; }
+  .extra-line { border-bottom: 1px solid #888; height: 7mm; }
+  .row2 { display: flex; gap: 6mm; }
+  .row2 .field { flex: 1; }
+
+  .prompts { display: flex; flex-wrap: wrap; gap: 1.5mm 3mm; margin-bottom: 2mm; font-size: 9.5pt; }
+  .prompts span { border: 1px dashed #777; border-radius: 2mm; padding: .6mm 2mm; font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 9pt; color: #444; border-bottom: 1.5px solid #111; padding: 1mm 1.5mm; }
+  td { border-bottom: 1px solid #999; height: 9mm; padding: 0 1.5mm; vertical-align: bottom; }
+  td.num { width: 8mm; font-weight: bold; color: #444; }
+  .guest td.name { width: 38mm; border-right: 1px solid #ccc; }
+  .hs td { height: 8mm; }
+  .hs td.name { border-right: 1px solid #ccc; }
+  .hs td.score { width: 30mm; }
+
+  .bottom { display: flex; gap: 5mm; }
+  .bottom > .box { margin-bottom: 0; }
+  .bottom .hs-box { flex: 1.4; }
+  .bottom .rules { flex: 1; font-size: 9.5pt; }
+  .rules ol { margin: 0; padding-left: 5mm; }
+  .rules li { margin-bottom: 1.8mm; }
+  .footer { text-align: right; font-size: 8.5pt; color: #666; margin-top: 2mm; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>🕹️ Spillarkade</h1>
+    <span class="sub">Vi spiller hverandres spill</span>
+  </header>
+
+  <!-- Fylles ut av utvikleren -->
+  <div class="box">
+    <h2>Om spillet <span class="hint">(fylles ut av utvikleren)</span></h2>
+    <div class="row2">
+      <div class="field"><label>Spillets navn:</label><div class="line"></div></div>
+      <div class="field" style="flex:.7"><label>Laget av:</label><div class="line"></div></div>
+    </div>
+    <div class="field"><label>Slik spiller du (tastene):</label><div class="line"></div></div>
+    <div class="extra-line"></div>
+    <div class="field"><label>Tips til nye spillere:</label><div class="line"></div></div>
+  </div>
+
+  <!-- Gjesteboka -->
+  <div class="box">
+    <h2>Gjesteboka <span class="hint">Skriv navnet ditt og minst én av disse:</span></h2>
+    <div class="prompts">
+      <span>Det morsomste var …</span>
+      <span>Jeg ble overrasket av …</span>
+      <span>Hva om …? (en idé, ikke noe som «mangler»)</span>
+      <span>Mitt hemmelige triks: …</span>
+    </div>
+    <table class="guest">
+      <thead><tr><th>Navn</th><th>Hilsen</th></tr></thead>
+      <tbody>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+        <tr><td class="name"></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bottom">
+    <!-- High-score -->
+    <div class="box hs-box">
+      <h2>🏆 High-score <span class="hint">(om aktuelt)</span></h2>
+      <table class="hs">
+        <thead><tr><th>#</th><th>Navn</th><th>Resultat</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="name"></td><td class="score"></td></tr>
+          <tr><td class="num">2</td><td class="name"></td><td class="score"></td></tr>
+          <tr><td class="num">3</td><td class="name"></td><td class="score"></td></tr>
+          <tr><td class="num"></td><td class="name"></td><td class="score"></td></tr>
+          <tr><td class="num"></td><td class="name"></td><td class="score"></td></tr>
+          <tr><td class="num"></td><td class="name"></td><td class="score"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Arkadereglene -->
+    <div class="box rules">
+      <h2>Arkadereglene</h2>
+      <ol>
+        <li>Vi snakker om opplevelsen av å spille. Koden og karakteren er ikke (nødvendigvis) tema i dag.</li>
+        <li>Gir du et tips til noen om videreutvikling, så har den personen lov til å bruke idéen.</li>
+        <li>Finner du en bug, fortell utvikleren om den med et smil.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="footer">Fullt? Fortsett på baksiden →</div>
+</div>
+</body>
+</html>
