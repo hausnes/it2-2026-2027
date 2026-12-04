@@ -1,0 +1,121 @@
+# Bygger programfiler for Windows og Mac med PyInstaller.
+#
+# Slik bruker du denne fila:
+#   1. Kopier den til  .github/workflows/bygg.yml  i ditt eget repo.
+#   2. Endre de fire linjene under «env:» slik at de passer til programmet ditt.
+#   3. Commit og push. Se resultatet under fanen «Actions» på GitHub.
+#
+# - Hver push til main: bygger filene. Du finner dem nederst på siden til kjøringen,
+#   under «Artifacts».
+# - Push av en tag som v1.0.0: lager i tillegg en GitHub Release med filene klare
+#   til nedlasting.
+#     git tag v1.0.0
+#     git push origin v1.0.0
+
+name: Bygg programmet
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch: # gir en «Run workflow»-knapp under Actions
+
+env:
+  # ------------- ENDRE DISSE -------------
+  APP_NAME: mittspill # Navnet på programfila. Bare bokstaver, tall, - og _
+  ENTRY: main.py # Fila du starter programmet med
+  MODE: terminal # «terminal» (print/input/curses) eller «vindu» (pygame, tkinter, ...)
+  DATA: "" # Mappe med bilder/lyd/fonter, f.eks. "assets". La stå tom om du ikke har en.
+  # ----------------------------------------
+
+jobs:
+  build:
+    name: Bygg (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows
+            fil: windows.exe
+          - os: macos-latest # Mac med M1 eller nyere
+            label: Mac
+            fil: mac.zip
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer PyInstaller og bibliotekene programmet bruker
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+
+      - name: Bygg programfil
+        run: |
+          ARGS=(--noconfirm --name "$APP_NAME")
+          if [ -n "$DATA" ]; then ARGS+=(--add-data "$DATA:$DATA"); fi
+
+          if [ "$MODE" = "vindu" ] && [ "$RUNNER_OS" = "macOS" ]; then
+            ARGS+=(--windowed)            # lager dist/$APP_NAME.app
+          elif [ "$MODE" = "vindu" ]; then
+            ARGS+=(--onefile --windowed)  # én .exe uten svart konsollvindu
+          else
+            ARGS+=(--onefile)             # én fil som åpnes i et terminalvindu
+          fi
+
+          echo "pyinstaller ${ARGS[*]} $ENTRY"
+          pyinstaller "${ARGS[@]}" "$ENTRY"
+
+      - name: Pakk for nedlasting
+        env:
+          FIL: ${{ matrix.fil }}
+        run: |
+          mkdir -p release
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp "dist/$APP_NAME.exe" "release/$APP_NAME-$FIL"
+          elif [ "$MODE" = "vindu" ]; then
+            ditto -c -k --keepParent "dist/$APP_NAME.app" "release/$APP_NAME-$FIL"
+          else
+            # zip tar vare på at fila er kjørbar
+            ditto -c -k --keepParent "dist/$APP_NAME" "release/$APP_NAME-$FIL"
+          fi
+          ls -l release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-${{ matrix.label }}
+          path: release/*
+          if-no-files-found: error
+
+  release:
+    name: Lag GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          body: |
+            ## Last ned og kjør
+
+            **Windows:** last ned `${{ env.APP_NAME }}-windows.exe` og dobbeltklikk.
+            Kommer det en blå advarsel («Windows beskyttet PC-en»), trykk **Mer info → Kjør likevel**.
+
+            **Mac (M1 eller nyere):** last ned `${{ env.APP_NAME }}-mac.zip`, dobbeltklikk for å pakke ut, og dobbeltklikk på `${{ env.APP_NAME }}`.
+            Første gang sier macOS at programmet ikke kan åpnes. Trykk **Ferdig**, gå til **Systeminnstillinger → Personvern og sikkerhet**, rull ned og trykk **Åpne likevel**.

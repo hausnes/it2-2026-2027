@@ -2,6 +2,10 @@
 
 Eksempler og oppgåver frå IT2-faget på Amalie Skram VGS, 2026-2027.
 
+## Guider
+
+- [Del Python-programmet ditt med folk som ikke koder](dele-python-program/) – lag programfiler for Windows og Mac som kan lastes ned og startes med dobbeltklikk
+
 ## Oppgavesamlinger
 
 - [Samling med adventskalendere](https://www.kode24.no/artikkel/julekalendere-for-utviklere-2024-kodenotter-og-fagstoff/82321268) (Kode24.no)
